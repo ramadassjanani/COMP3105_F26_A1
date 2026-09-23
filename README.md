@@ -70,20 +70,4 @@ Upgrade pip first:
 
 Install core packages:
 
-    python -m pip install numpy scipy cvxopt pandas xlrd matplotlib
-
-Optional package for local gradient-checking only:
-
-    python -m pip install autograd
-
-Do not use a prebuilt machine-learning package such as scikit-learn for this assignment.
-
-
-### Verify Installations
-Check imports:
-
-    python -c "import numpy, scipy, cvxopt, pandas, xlrd, matplotlib; print('All required imports succeeded')"
-
-Check that NumPy random functions load correctly:
-
-    python -c "import numpy as np; print(np.random.randn(2, 3))"
+    pip install -r requirements.txt
