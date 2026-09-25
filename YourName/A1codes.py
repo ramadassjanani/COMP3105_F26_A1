@@ -50,8 +50,10 @@ def minimizeL1(X, y):
     # Contains the right-hand side of every inequality in Gz <= h, h=[0n; y; -y]
     h = np.concatenate([np.zeros_like(y), y, -y])
 
+    # Tells CVXOPT not to print its iterative progress messages to the terminal.
     cvxopt.solvers.options["show_progress"] = False
     
+    # Find the vector z that minimizes c.T @ z, while satisfying every inequality in G @ z <= h.
     res = cvxopt.solvers.lp(
         cvxopt.matrix(c, tc='d'),
         cvxopt.matrix(G, tc='d'),
