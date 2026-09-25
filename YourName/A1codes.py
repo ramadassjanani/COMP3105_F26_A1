@@ -1,3 +1,4 @@
+import cvxopt
 import numpy as np
 import cvxopt
 
