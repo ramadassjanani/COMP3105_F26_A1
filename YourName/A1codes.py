@@ -1,6 +1,5 @@
 import cvxopt
 import numpy as np
-#import YourName.l1 as l1
 
 # QUESTION 1: Linear Regression
 
@@ -68,42 +67,41 @@ def minimizeL1(X, y):
     return np.array(w)
 
 def minimizeLinf(X, y):
-    # first d variables are w, second n variables are delta
+        #Get data shape
         n, d = X.shape
-        #print(n, " " , d)
-        #print(y.shape)
-    
-    
+
+        #Define the C.T
         c = cvxopt.matrix(np.concatenate([np.zeros(d), np.ones(1)]))
+
+        #Create constraint left side
         G = cvxopt.matrix(np.concatenate([np.concatenate([np.zeros_like(X), -np.ones((n,1))], axis=1),
                             np.concatenate([X, -np.ones((n,1))], axis=1),
                             np.concatenate([-X, -np.ones((n,1))], axis=1)
                             ]))
-        
-        h = cvxopt.matrix(np.concatenate([np.zeros_like(y), y, -y]))
-        #print(c)
-        #print('-----------')
-        #print(G)
-        #print('-----------')
-        #print(h)
-        #print('-----------')
-    
-        cvxopt.solvers.options["show_progress"] = False
-        res = cvxopt.solvers.lp(c, G, h) #Wrong Input format
-        #print(res)
-        w = res['x'][:d]
-        #print(w)
-        return np.array(w)
 
+        #Create constraint right side
+        h = cvxopt.matrix(np.concatenate([np.zeros_like(y), y, -y]))
+
+        #Solve
+        cvxopt.solvers.options["show_progress"] = False
+        res = cvxopt.solvers.lp(c, G, h)
+
+        #Extract weights
+        w = res['x'][:d]
+
+        return np.array(w)
+     
+#Question 1. (d.1)
+
+#Loss Calculators
 def l1Loss(X, y, w):
-    return np.sum(np.abs(X @ w - y))
+    return np.sum(np.abs(X @ w - y)) * (1/X.shape[0])
 
 def l2Loss(X, y, w):
-    return np.sum((X @ w - y) ** 2)
+    return np.sum((X @ w - y) ** 2) * (1/(2*X.shape[0]))
 
 def linfLoss(X, y, w):
     return np.max(np.abs(X @ w - y))
-     
 
 def synRegExperiments():
      
