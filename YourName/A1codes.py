@@ -1,5 +1,6 @@
 import cvxopt
 import numpy as np
+import pandas as pd
 
 # QUESTION 1: Linear Regression
 
@@ -124,43 +125,56 @@ def synRegExperiments():
     train_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
     test_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
 
-    #DONE: Change the following random seed to one of your student IDs
     np.random.seed(101305992)
+
+    lossFuncs = [l2Loss, l1Loss, linfLoss]
 
     for r in range(n_runs):
         w_true = np.random.randn(d + 1, 1)
         Xtrain, ytrain = genData(n_train, is_training=True)
         Xtest, ytest = genData(n_test, is_training=False)
 
-        w_L2 = minimizeL2(Xtrain, ytrain)
-        w_L1 = minimizeL1(Xtrain, ytrain)
-        w_Linf = minimizeLinf(Xtrain, ytrain)
 
-        print("SHAPES:")
-        print(Xtrain.shape)
-        print(ytrain.shape)
-        print(w_L2.shape)
-        print(w_L1.shape)
-        print(w_Linf.shape)
-        print(Xtest.shape)
-        print(ytest.shape)
+        weights = [minimizeL2(Xtrain, ytrain),
+                    minimizeL1(Xtrain, ytrain),
+                    minimizeLinf(Xtrain, ytrain)]
 
+        for x in range(len(weights)):
+            for f in range(len(lossFuncs)):
+                train_loss[r, x, f] = lossFuncs[f](Xtrain, ytrain, weights[x])
+                test_loss[r, x, f] = lossFuncs[f](Xtest, ytest, weights[x])
+
+    avg_train_loss = np.mean(train_loss, axis=0)
+    avg_test_loss = np.mean(test_loss, axis=0)
+
+    return avg_train_loss, avg_test_loss
+
+#My Path: /Users/owner/Documents/GitHub/COMP3105_F26_A1/ccsData
+#Pull your own with os.path.abspath({Folder Name goes Here}}) to get your own
+def preprocessCCS(dataset_folder):
+    testdata = pd.read_excel(dataset_folder + '/Concrete_Data.xls', sheet_name='Sheet1').to_numpy()
+    return testdata[:, 0:8], testdata[:, 8:9]
+
+def runCCS(dataset_folder):
+    X, y = preprocessCCS(dataset_folder)
+    n, d = X.shape
+    X = np.concatenate((np.ones((n, 1)), X), axis=1) # augment
+    n_runs = 50
+    train_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
+    test_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
+    # TODO: Change the following random seed to one of your student IDs
+    np.random.seed(42)
+    for r in range(n_runs):
+        # TODO: Randomly partition the dataset into two parts (50%
+        # training and 50% test)
+        # TODO: Learn three different models from the training data
+        # using L2, L1 and L infinity losses
         # TODO: Evaluate the three models' performance (for each model,
         # calculate the L2, L1 and L infinity losses on the training
         # data). Save them to`train_loss`
-
-        l1_train_loss = l1Loss(Xtrain, ytrain, w_L1)
-        l2_train_loss = l2Loss(Xtrain, ytrain, w_L2)
-        linf_train_loss = linfLoss(Xtrain, ytrain, w_Linf)
-
-        l1_test_loss = l1Loss(Xtest, ytest, w_L1)
-        l2_test_loss = l2Loss(Xtest, ytest, w_L2)
-        linf_test_loss = linfLoss(Xtest, ytest, w_Linf)
-
         # TODO: Evaluate the three models' performance (for each model,
         # calculate the L2, L1 and L infinity losses on the test
         # data). Save them to`test_loss`
+    # TODO: compute the average losses over runs
+    # TODO: return a 3-by-3 training loss variable and a 3-by-3 test loss variable
 
-# TODO: compute the average losses over runs
-
-# TODO: return a 3-by-3 training loss variable and a 3-by-3 test loss variable
