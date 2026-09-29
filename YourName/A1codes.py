@@ -1,6 +1,8 @@
 import cvxopt
 import numpy as np
 import pandas as pd
+import autograd as ag
+import scipy as sp
 
 # QUESTION 1: Linear Regression
 
@@ -165,6 +167,7 @@ def runCCS(dataset_folder):
     # TODO: Change the following random seed to one of your student IDs
     np.random.seed(42)
     for r in range(n_runs):
+        x = 1
         # TODO: Randomly partition the dataset into two parts (50%
         # training and 50% test)
         # TODO: Learn three different models from the training data
@@ -178,3 +181,28 @@ def runCCS(dataset_folder):
     # TODO: compute the average losses over runs
     # TODO: return a 3-by-3 training loss variable and a 3-by-3 test loss variable
 
+
+#Q2
+
+def linearRegL2Obj(w, X, y):
+    return ag.numpy.sum((X @ w - y) ** 2) * (1/(2*X.shape[0]))
+    #return l2Loss(X, y, w)
+
+def linearRegL2Grad(w, X, y):
+    return (X.T @ (X @ w - y)) * 1/X.shape[0]
+
+def find_opt(obj_func, grad_func, X, y):
+    d = X.shape[1]
+    w_0 = np.array(np.zeros(d))
+
+    def func(w):
+        w = w.reshape((d,1))
+        return obj_func(w, X, y)
+
+    def gd(w):
+        w = w.reshape((d,1))
+        return np.array(grad_func(w, X, y)).reshape((d,))
+
+    print(w_0.shape, gd(w_0).shape, func(w_0))
+    
+    return sp.optimize.minimize(func, w_0, jac=gd)['x'][:, None]
