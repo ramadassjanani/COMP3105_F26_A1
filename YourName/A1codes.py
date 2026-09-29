@@ -67,6 +67,12 @@ def minimizeL1(X, y):
     
     return np.array(w)
 
+# c.    L∞ Regression
+# c.1.  Completed in A1Report.pdf
+# c.2.  Completed in A1Report.pdf
+# c.3.  Completed in A1Report.pdf
+# c.4.  Completed in A1Report.pdf
+# c.5.  Implementation
 def minimizeLinf(X, y):
         #Get data shape
         n, d = X.shape
@@ -92,8 +98,8 @@ def minimizeLinf(X, y):
 
         return np.array(w)
      
-#Question 1. (d.1)
-
+# d.    Synthetic Regression Problem
+# d.1.  Implementation
 #Loss Calculators
 def l1Loss(X, y, w):
     return np.sum(np.abs(X @ w - y)) * (1/X.shape[0])
@@ -165,6 +171,7 @@ def runCCS(dataset_folder):
     # TODO: Change the following random seed to one of your student IDs
     np.random.seed(42)
     for r in range(n_runs):
+        pass
         # TODO: Randomly partition the dataset into two parts (50%
         # training and 50% test)
         # TODO: Learn three different models from the training data
