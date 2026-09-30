@@ -1,4 +1,5 @@
 import cvxopt
+import os
 import numpy as np
 import pandas as pd
 
@@ -155,33 +156,87 @@ def synRegExperiments():
 
     return avg_train_loss, avg_test_loss
 
+
+# e.    Real-World Regression Problem
+# e.1.  Implement function  {X, y = preprocessCCS(dataset folder)}
+# e.2.  Implement function  {train loss, test loss = runCCS(dataset folder)}
+'''
 #My Path: /Users/owner/Documents/GitHub/COMP3105_F26_A1/ccsData
 #Pull your own with os.path.abspath({Folder Name goes Here}}) to get your own
 def preprocessCCS(dataset_folder):
     testdata = pd.read_excel(dataset_folder + '/Concrete_Data.xls', sheet_name='Sheet1').to_numpy()
     return testdata[:, 0:8], testdata[:, 8:9]
+'''
+def preprocessCCS(dataset_folder):
+    file_path = os.path.join(dataset_folder, "Concrete_Data.xls")
+    data = pd.read_excel(file_path)
+
+    X = data.iloc[:, :-1].to_numpy()
+    y = data.iloc[:, -1].to_numpy()[:, None]
+
+    return X, y
 
 def runCCS(dataset_folder):
+    # Load raw features and target column.
     X, y = preprocessCCS(dataset_folder)
     n, d = X.shape
-    X = np.concatenate((np.ones((n, 1)), X), axis=1) # augment
-    n_runs = 50
-    train_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
-    test_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
-    # TODO: Change the following random seed to one of your student IDs
-    np.random.seed(42)
-    for r in range(n_runs):
-        pass
-        # TODO: Randomly partition the dataset into two parts (50%
-        # training and 50% test)
-        # TODO: Learn three different models from the training data
-        # using L2, L1 and L infinity losses
-        # TODO: Evaluate the three models' performance (for each model,
-        # calculate the L2, L1 and L infinity losses on the training
-        # data). Save them to`train_loss`
-        # TODO: Evaluate the three models' performance (for each model,
-        # calculate the L2, L1 and L infinity losses on the test
-        # data). Save them to`test_loss`
-    # TODO: compute the average losses over runs
-    # TODO: return a 3-by-3 training loss variable and a 3-by-3 test loss variable
 
+    # Add the intercept feature.
+    X = np.concatenate((np.ones((n, 1)), X), axis=1)
+
+    n_runs = 50
+
+    # Dimensions: n_runs x n_models x n_metrics.
+    train_loss = np.zeros((n_runs, 3, 3))
+    test_loss = np.zeros((n_runs, 3, 3))
+
+    # Replace 42 with your student ID.
+    np.random.seed(101295791)
+
+    for r in range(n_runs):
+        # Random 50/50 train/test split.
+        indices = np.random.permutation(n)
+        split = n // 2
+
+        train_indices = indices[:split]
+        test_indices = indices[split:]
+
+        Xtrain = X[train_indices]
+        ytrain = y[train_indices]
+
+        Xtest = X[test_indices]
+        ytest = y[test_indices]
+
+        # Model order: L2, L1, Linf.
+        models = [
+            minimizeL2(Xtrain, ytrain),
+            minimizeL1(Xtrain, ytrain),
+            minimizeLinf(Xtrain, ytrain),
+        ]
+
+        # Evaluate the three models' performance
+        for model_index, w in enumerate(models):
+            train_residual = Xtrain @ w - ytrain
+            test_residual = Xtest @ w - ytest
+
+            # Metric order: L2, L1, Linf.
+            # Losses on the training data
+            train_loss[r, model_index, :] = [
+                0.5 * np.mean(train_residual ** 2),
+                np.mean(np.abs(train_residual)),
+                np.max(np.abs(train_residual)),
+            ]
+
+            # Losses on the test data
+            test_loss[r, model_index, :] = [
+                0.5 * np.mean(test_residual ** 2),
+                np.mean(np.abs(test_residual)),
+                np.max(np.abs(test_residual)),
+            ]
+
+    # Average over the run dimension.
+    train_loss = np.mean(train_loss, axis=0)
+    test_loss = np.mean(test_loss, axis=0)
+
+    # Return a [3x3]-training loss variable and a [3x3]-test loss variable
+    return train_loss, test_loss
