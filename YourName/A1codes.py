@@ -251,7 +251,7 @@ def linearRegL2Obj(w, X, y):
     #return l2Loss(X, y, w)
 
 def linearRegL2Grad(w, X, y):
-    return (X.T @ (X @ w - y)) * 1/X.shape[0]
+    return (X.T @ (sigmoid(X @ w) - y)) * 1/X.shape[0]
 
 # a.2: Implementation
 def find_opt(obj_func, grad_func, X, y):
@@ -271,9 +271,20 @@ def find_opt(obj_func, grad_func, X, y):
     return sp.optimize.minimize(func, w_0, jac=gd)['x'][:, None]
 
 # b: Solving Logistic Regression
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
 # b.1: Show mathematically that {-log(σ(Xw)) = np.logaddexp(0, -Xw)}. Completed in A1Report.pdf)}
 # b.2: Show mathematically that {-log(1_n - σ(Xw)) = np.logaddexp(Xw, 0)}. Completed in A1Report.pdf)}
 # b.3: Implementation
+def logisticRegObj(w, X, y):
+    fst = y.T @ ag.numpy.logaddexp(0, -X @ w)
+    snd = (np.ones(X.shape[0]) - y).T @ ag.numpy.logaddexp(X @ w, 0)
+    return ag.numpy.sum(fst + snd) * (1/X.shape[0])
+
+
+def logisticRegGrad(w, X, y):
+    return (X.T @ (sigmoid(X @ w) - y)) * (1/X.shape[0])
 
 # c: Synthetic Binary Classification Problem
 # c1: Implementation
