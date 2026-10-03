@@ -240,3 +240,76 @@ def runCCS(dataset_folder):
 
     # Return a [3x3]-training loss variable and a [3x3]-test loss variable
     return train_loss, test_loss
+
+# Q2: Logistic Regression
+# c: Synthetic Binary Classification Problem
+# c1: Implementation
+def synClsExperiments():
+    def genData(n_points, dim1, dim2):
+        # This function generates a two-class synthetic dataset.
+        c0 = np.ones([1, dim1])    # class 0 center
+        c1 = -np.ones([1, dim1])   # class 1 center
+
+        # Class 0 input
+        # Class 0: N(c0, I), Each class has n_points points.
+        X0 = np.random.randn(n_points, dim1 + dim2)
+        X0[:, :dim1] += c0
+
+        # Class 1 input
+        # Class 1: N(c1, I). Each class has n_points points.
+        X1 = np.random.randn(n_points, dim1 + dim2)
+        X1[:, :dim1] += c1
+        
+        X = np.concatenate((X0, X1), axis=0)
+
+        # Augments the input matrix with a column of ones for the intercept term.
+        X = np.concatenate((np.ones((2 * n_points, 1)), X), axis=1)
+        y = np.concatenate([np.zeros([n_points, 1]), np.ones([n_points, 1])], axis=0)
+        
+        return X, y
+
+    def runClsExp(m=100, dim1=2, dim2=2):
+        # Train logistic regression and return train/test accuracies.
+        n_test = 1000
+        Xtrain, ytrain = genData(m, dim1, dim2)
+        Xtest, ytest = genData(n_test, dim1, dim2)
+
+        w_logit = find_opt(logisticRegObj, logisticRegGrad, Xtrain, ytrain)
+
+        # Predict: class 1 iff sigma(Xw) >= 0.5, i.e. Xw >= 0.
+        # Compute predicted labels of the training points
+        ytrain_hat = (Xtrain @ w_logit >= 0).astype(float)
+        
+        # Compute the training set accuracy
+        train_acc = np.mean(ytrain_hat == ytrain)
+
+        # Compute predicted labels of the test points
+        ytest_hat = (Xtest @ w_logit >= 0).astype(float)
+        
+        # Compute the test set accuracy
+        test_acc = np.mean(ytest_hat == ytest)
+
+        return train_acc, test_acc
+
+    n_runs = 50
+    train_acc = np.zeros([n_runs, 4, 3])  # runs x values x sweeps
+    test_acc = np.zeros([n_runs, 4, 3])
+
+    np.random.seed(101295791)
+
+    for r in range(n_runs):
+        # Sweep 1: training-set size.
+        for i, m in enumerate((10, 50, 100, 200)):
+            train_acc[r, i, 0], test_acc[r, i, 0] = runClsExp(m=m)
+        # Sweep 2: number of informative features.
+        for i, dim1 in enumerate((1, 2, 4, 8)):
+            train_acc[r, i, 1], test_acc[r, i, 1] = runClsExp(dim1=dim1)
+        # Sweep 3: number of noise features.
+        for i, dim2 in enumerate((1, 2, 4, 8)):
+            train_acc[r, i, 2], test_acc[r, i, 2] = runClsExp(dim2=dim2)
+
+    # Average over the 50 runs.
+    train_acc = np.mean(train_acc, axis=0)
+    test_acc = np.mean(test_acc, axis=0)
+
+    return train_acc, test_acc
