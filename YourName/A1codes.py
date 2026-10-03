@@ -77,13 +77,13 @@ def minimizeLinf(X, y):
         c = cvxopt.matrix(np.concatenate([np.zeros(d), np.ones(1)]))
 
         #Create constraint left side
-        G = cvxopt.matrix(np.concatenate([np.concatenate([np.zeros_like(X), -np.ones((n,1))], axis=1),
+        G = cvxopt.matrix(np.concatenate([np.concatenate([np.zeros((1,d)), -np.ones((1,1))], axis=1),
                             np.concatenate([X, -np.ones((n,1))], axis=1),
                             np.concatenate([-X, -np.ones((n,1))], axis=1)
                             ]))
 
         #Create constraint right side
-        h = cvxopt.matrix(np.concatenate([np.zeros_like(y), y, -y]))
+        h = cvxopt.matrix(np.concatenate([np.zeros((1,1)) , y, -y]))
 
         #Solve
         cvxopt.solvers.options["show_progress"] = False
@@ -189,7 +189,7 @@ def linearRegL2Obj(w, X, y):
     #return l2Loss(X, y, w)
 
 def linearRegL2Grad(w, X, y):
-    return (X.T @ (X @ w - y)) * 1/X.shape[0]
+    return (X.T @ (sigmoid(X @ w) - y)) * 1/X.shape[0]
 
 def find_opt(obj_func, grad_func, X, y):
     d = X.shape[1]
@@ -206,3 +206,16 @@ def find_opt(obj_func, grad_func, X, y):
     print(w_0.shape, gd(w_0).shape, func(w_0))
     
     return sp.optimize.minimize(func, w_0, jac=gd)['x'][:, None]
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def logisticRegObj(w, X, y):
+    fst = y.T @ ag.numpy.logaddexp(0, -X @ w)
+    snd = (np.ones(X.shape[0]) - y).T @ ag.numpy.logaddexp(X @ w, 0)
+    return ag.numpy.sum(fst + snd) * (1/X.shape[0])
+
+
+def logisticRegGrad(w, X, y):
+    return (X.T @ (sigmoid(X @ w) - y)) * (1/X.shape[0])
+    
