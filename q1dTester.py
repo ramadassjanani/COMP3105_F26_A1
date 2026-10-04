@@ -13,21 +13,34 @@ linf = A1codes.minimizeLinf(X, y)
 weights = [l2,l1,linf]
 lossFunc  = [ A1codes.l2Loss, A1codes.l1Loss, A1codes.linfLoss]
 
-print(l2)
-print(l1)
-print(linf)
+print("-" * 65)
 
+print("\nCalculated Weights: \n")
+print("L2: \n", l2)
+print("L1: \n", l1)
+print("Linf: \n", linf)
+
+print("\n", "-" * 65)
+
+#Calc Losses
+print("\nCalculated Losses in order of L2, L1, Linf weights: \n")
 for x in weights:
-    for f in lossFunc:
-        print(f(X, y, x))
+    print("\nCalculated Loss of Type: L2 | L1 | Linf ")
+    print(lossFunc[0](X, y, x)," | ", lossFunc[1](X, y, x), " | ", lossFunc[2](X, y, x))
 
-print("Running synthetic regression experiments...")
+print("\n", "-" * 65)
+
+print("\nRunning synthetic regression experiments...\n")
 
 train_losses, test_losses = A1codes.synRegExperiments()
 
+print("Train Losses: ")
 print(train_losses)
+print("\nTest Losses: ")
 print(test_losses)
 
-print("Running CCS data preprocessing...")
+print("\n", "-" * 65)
+
+print("\nRunning CCS data preprocessing...")   
 X ,y = A1codes.preprocessCCS('/Users/owner/Documents/GitHub/COMP3105_F26_A1/ccsData')
 print(X.shape, y.shape)
