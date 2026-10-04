@@ -3,7 +3,7 @@
 ## Details
 Students Invovled:
 * Janani Ramadass ____ (101295791)
-* Eric Wu ______________ (#########)
+* Eric Chu ____________ (101305992)
 
 Due Date: October 4, 2026 11:59 PM
 
