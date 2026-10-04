@@ -243,48 +243,126 @@ def runCCS(dataset_folder):
     # Return a [3x3]-training loss variable and a [3x3]-test loss variable
     return train_loss, test_loss
 
-# Q2: Logistic Regression
+
+# QUESTION 2: Logistic Regression
+
 # a: Solving Linear Regression (Again)
 # a.1: Implementation
 def linearRegL2Obj(w, X, y):
-    return ag.numpy.sum((X @ w - y) ** 2) * (1/(2*X.shape[0]))
-    #return l2Loss(X, y, w)
+    """Computes the L2 loss objective value (1 / (2n)) * ||Xw - y||_2^2.
+
+    Inputs:
+        w: d x 1 parameter vector (NumPy array)
+        X: n x d feature matrix (NumPy array)
+        y: n x 1 label vector (NumPy array)
+
+    Returns:
+        obj_val: scalar float
+    """
+    n = X.shape[0]
+    # Prediction error: (Xw - y) has shape (n, 1)
+    error = X @ w - y
+
+    # Average squared error divided by 2
+    obj_val = np.sum(error**2) / (2.0 * n)
+    return float(obj_val)
 
 def linearRegL2Grad(w, X, y):
-    return (X.T @ (sigmoid(X @ w) - y)) * 1/X.shape[0]
+    """Computes the analytic gradient of L2 loss: (1 / n) * X^T (Xw - y).
+
+    Inputs:
+        w: d x 1 parameter vector (NumPy array)
+        X: n x d feature matrix (NumPy array)
+        y: n x 1 label vector (NumPy array)
+
+    Returns:
+        gradient: d x 1 column vector
+    """
+    n = X.shape[0]
+    # Analytic gradient for linear regression (no sigmoid!)
+    gradient = (X.T @ (X @ w - y)) / n
+    return gradient
 
 # a.2: Implementation
 def find_opt(obj_func, grad_func, X, y):
+    """Finds the optimal parameter vector w using scipy.optimize.minimize.
+
+    Inputs:
+        obj_func: objective function taking (w, X, y) and returning a scalar
+        grad_func: gradient function taking (w, X, y) and returning a (d x 1) vector
+        X: n x d feature matrix
+        y: n x 1 label vector
+
+    Returns:
+        w: d x 1 optimal parameter vector
+    """
     d = X.shape[1]
-    w_0 = np.array(np.zeros(d))
 
+    # Initialize a random 1-D array of parameters of size d
+    w_0 = np.random.randn(d)
+
+    # Define an objective function func that takes a single argument (w)
     def func(w):
-        w = w.reshape((d,1))
-        return obj_func(w, X, y)
+        return obj_func(w.reshape(-1, 1), X, y)
 
+    # Define a gradient function gd that takes a single argument (w)
     def gd(w):
-        w = w.reshape((d,1))
-        return np.array(grad_func(w, X, y)).reshape((d,))
+        return grad_func(w.reshape(-1, 1), X, y).flatten()
 
-    print(w_0.shape, gd(w_0).shape, func(w_0))
+    # print(w_0.shape, gd(w_0).shape, func(w_0))
     
     return sp.optimize.minimize(func, w_0, jac=gd)['x'][:, None]
 
 # b: Solving Logistic Regression
-def sigmoid(x):
-    return 1 / (1 + np.exp(-x))
-
-# b.1: Show mathematically that {-log(σ(Xw)) = np.logaddexp(0, -Xw)}. Completed in A1Report.pdf)}
-# b.2: Show mathematically that {-log(1_n - σ(Xw)) = np.logaddexp(Xw, 0)}. Completed in A1Report.pdf)}
+# b.1: Completed in A1Report.pdf
+# b.2: Completed in A1Report.pdf
 # b.3: Implementation
 def logisticRegObj(w, X, y):
-    fst = y.T @ ag.numpy.logaddexp(0, -X @ w)
-    snd = (np.ones(X.shape[0]) - y).T @ ag.numpy.logaddexp(X @ w, 0)
-    return ag.numpy.sum(fst + snd) * (1/X.shape[0])
+    """
+    Computes cross-entropy loss J(w) using stable logaddexp.
+    
+    Inputs:
+        w: d x 1 parameter vector
+        X: n x d feature matrix
+        y: n x 1 label vector (0 or 1)
+    
+    Returns:
+        obj_val: scalar float
+    """
+    # Score vector z = Xw
+    z = X @ w
+
+    # Using stable logaddexp identities derived in Q2(b.1) and Q2(b.2)
+    # Term 1: y * logaddexp(0, -z)
+    # Term 2: (1 - y) * logaddexp(z, 0)
+    loss_elements = y * np.logaddexp(0.0, -z) + (1.0 - y) * np.logaddexp(z, 0.0)
+
+    return float(np.mean(loss_elements))
 
 
 def logisticRegGrad(w, X, y):
-    return (X.T @ (sigmoid(X @ w) - y)) * (1/X.shape[0])
+
+    """
+    Computes analytic gradient (1/n) * X^T (sigma(Xw) - y).
+
+    Inputs:
+        w: d x 1 parameter vector
+        X: n x d feature matrix
+        y: n x 1 label vector (0 or 1)
+
+    Returns:
+        grad: d x 1 vector
+    """
+
+    n = X.shape[0]
+    z = X @ w
+
+    # expit() is the sigmoid function found in scipy.special.
+    # Sigmoid function: σ(x) = 1 / (1 + e^(-x))
+    sigmoid = sp.special.expit(z)
+
+    # Gradient: (1/n) * X^T (sigma - y)
+    return (X.T @ (sigmoid - y)) / n
 
 # c: Synthetic Binary Classification Problem
 # c1: Implementation
