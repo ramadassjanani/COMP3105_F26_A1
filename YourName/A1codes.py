@@ -80,21 +80,32 @@ def minimizeLinf(X, y):
         #Get data shape
         n, d = X.shape
 
-        #Define the C.T
-        c = cvxopt.matrix(np.concatenate([np.zeros(d), np.ones(1)]))
+        # Define the C.T
+        # c is (d + 1) x 1
+        c = cvxopt.matrix(np.concatenate([np.zeros(d), np.ones(1)]), tc='d')
+        # Force CVXOPT to make a double matrix ('d'), regardless of NumPy's dtype
 
-        #Create constraint left side
-        G = cvxopt.matrix(np.concatenate([np.concatenate([np.zeros_like(X), -np.ones((n,1))], axis=1),
-                            np.concatenate([X, -np.ones((n,1))], axis=1),
-                            np.concatenate([-X, -np.ones((n,1))], axis=1)
-                            ]))
+        # Create constraint left side
+        G = np.concatenate([
+            # -δ <= 0  --> shape (1, d + 1)
+            np.concatenate([np.zeros((1, d)), -np.ones((1, 1))], axis=1),
+            # Xw - δ * 1_n <= y  --> shape (n, d + 1)
+            np.concatenate([X, -np.ones((n, 1))], axis=1),
+            # -Xw - δ * 1_n <= -y  --> shape (n, d + 1)
+            np.concatenate([-X, -np.ones((n, 1))], axis=1),
+        ])
 
         #Create constraint right side
-        h = cvxopt.matrix(np.concatenate([np.zeros_like(y), y, -y]))
+        h = cvxopt.matrix(np.concatenate([np.zeros((1, 1)), y, -y]))
 
         #Solve
         cvxopt.solvers.options["show_progress"] = False
-        res = cvxopt.solvers.lp(c, G, h)
+        
+        res = cvxopt.solvers.lp(
+            cvxopt.matrix(c, tc='d'),
+            cvxopt.matrix(G, tc='d'),
+            cvxopt.matrix(h, tc='d'),
+        )
 
         #Extract weights
         w = res['x'][:d]
