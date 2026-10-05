@@ -173,13 +173,6 @@ def synRegExperiments():
 # e.    Real-World Regression Problem
 # e.1.  Implement function  {X, y = preprocessCCS(dataset folder)}
 # e.2.  Implement function  {train loss, test loss = runCCS(dataset folder)}
-'''
-#My Path: /Users/owner/Documents/GitHub/COMP3105_F26_A1/ccsData
-#Pull your own with os.path.abspath({Folder Name goes Here}}) to get your own
-def preprocessCCS(dataset_folder):
-    testdata = pd.read_excel(dataset_folder + '/Concrete_Data.xls', sheet_name='Sheet1').to_numpy()
-    return testdata[:, 0:8], testdata[:, 8:9]
-'''
 def preprocessCCS(dataset_folder):
     file_path = os.path.join(dataset_folder, "Concrete_Data.xls")
     data = pd.read_excel(file_path)
@@ -446,3 +439,89 @@ def synClsExperiments():
     test_acc = np.mean(test_acc, axis=0)
 
     return train_acc, test_acc
+
+# d: Real-World Binary Classification Problem
+# d.1: Implementation _ X, y = preprocessBCW(dataset folder)
+def preprocessBCW(dataset_folder):
+    """
+    Preprocess the Breast Cancer Wisconsin (BCW) dataset.
+    Removes the ID column and maps target variable 'B' -> 0 and 'M' -> 1.
+
+    Parameters:
+        dataset_folder: str, absolute path to folder containing wdbc.data
+
+    Returns:
+        X: np.ndarray of shape (n, d), continuous feature matrix
+        y: np.ndarray of shape (n, 1), binary target column vector
+    """
+    file_path = os.path.join(dataset_folder, "wdbc.data")
+    
+    # wdbc.data has no header: Line 1 is raw data.
+    # column 0 is ID, column 1 is diagnosis ('M'/'B')
+    # There are 30 continuous features in columns 2-31.
+    df = pd.read_csv(file_path, header=None)
+
+    # iloc = integer-location based indexing for selection by position
+    # df.iloc[row_selection, column_selection]
+    # .astype(float): Converts the boolean values to numbers: True becomes 1.0, and False becomes 0.0.
+    # .to_numpy(): Converts the Pandas Series into a standard 1D NumPy array: array([1.0, 1.0, 0.0, ...])
+    # [:, None]: Reshapes the 1D array into a 2D column vector with shape (n, 1).
+
+    # Map diagnosis to binary: 'M' -> 1.0, 'B' -> 0.0
+    y = (df.iloc[:, 1] == 'M').astype(float).to_numpy()[:, None]
+    
+    # Slices columns 2 to 31 (drops column 0 ID and column 1 label)
+    X = df.iloc[:, 2:].to_numpy(dtype=np.float64)
+    
+    return X, y
+
+# d.2: Implementation _ train_acc, test_acc = runBCW(dataset folder)
+def runBCW(dataset_folder):
+    """
+    Runs 50 randomized 50/50 train-test splits on the BCW dataset using
+    logistic regression, and returns average training and test accuracies.
+
+    Parameters:
+        dataset_folder: str, absolute path to folder containing wdbc.data
+
+    Returns:
+        avg_train_acc: float, average training accuracy over 50 runs
+        avg_test_acc: float, average test accuracy over 50 runs
+    """
+    # 1. Load preprocessed features and labels
+    X, y = preprocessBCW(dataset_folder)
+    n, d = X.shape
+    
+    # 2. Augment X with an initial column of ones for the intercept term
+    X = np.concatenate((np.ones((n, 1)), X), axis=1)
+    
+    n_runs = 50
+    train_acc = np.zeros([n_runs])
+    test_acc = np.zeros([n_runs])
+    
+    # Change seed to your student ID if required by the rubric
+    np.random.seed(101295791)
+    split = n // 2
+    
+    for r in range(n_runs):
+        # Randomly shuffle row indices and split 50% train / 50% test
+        indices = np.random.permutation(n)
+        train_idx = indices[:split]
+        test_idx = indices[split:]
+        
+        Xtrain, ytrain = X[train_idx], y[train_idx]
+        Xtest, ytest = X[test_idx], y[test_idx]
+        
+        # Train logistic regression model using find_opt
+        w = find_opt(logisticRegObj, logisticRegGrad, Xtrain, ytrain)
+        
+        # Predict: class 1 if Xw >= 0, else class 0
+        ytrain_hat = (Xtrain @ w >= 0.0).astype(float)
+        ytest_hat = (Xtest @ w >= 0.0).astype(float)
+        
+        # Calculate accuracy for this run
+        train_acc[r] = np.mean(ytrain_hat == ytrain)
+        test_acc[r] = np.mean(ytest_hat == ytest)
+        
+    # Return average training and test accuracy
+    return float(np.mean(train_acc)), float(np.mean(test_acc))

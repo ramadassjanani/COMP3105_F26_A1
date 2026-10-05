@@ -1,5 +1,6 @@
 import numpy as np
 import YourName.A1codes as A1codes
+import os
 
 testdata = np.loadtxt('toy_data/regression_train.csv', delimiter=',', skiprows=1)
 X = testdata[:, 0:1]
@@ -41,6 +42,10 @@ print(test_losses)
 
 print("\n", "-" * 65)
 
+# Find ccsData relative to this tester file.
+assignment_folder = os.path.dirname(os.path.abspath(__file__))
+dataset_folder = os.path.join(assignment_folder, "ccsData")
+
 print("\nRunning CCS data preprocessing...")   
-X ,y = A1codes.preprocessCCS('/Users/owner/Documents/GitHub/COMP3105_F26_A1/ccsData')
+X ,y = A1codes.preprocessCCS(dataset_folder)
 print(X.shape, y.shape)
