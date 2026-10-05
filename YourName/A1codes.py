@@ -444,50 +444,30 @@ def synClsExperiments():
 # d.1: Implementation _ X, y = preprocessBCW(dataset folder)
 def preprocessBCW(dataset_folder):
     """
-    Preprocess the Breast Cancer Wisconsin (BCW) dataset.
-    Removes the ID column and maps target variable 'B' -> 0 and 'M' -> 1.
-
-    Parameters:
-        dataset_folder: str, absolute path to folder containing wdbc.data
-
-    Returns:
-        X: np.ndarray of shape (n, d), continuous feature matrix
-        y: np.ndarray of shape (n, 1), binary target column vector
+        wdbc.data has no header: Line 1 is raw data.
+        column 0 is ID, column 1 is diagnosis ('M'/'B')
+        There are 30 continuous features in columns 2-31.
     """
+    # Construct the full path to the wdbc.data file in the dataset folder.
     file_path = os.path.join(dataset_folder, "wdbc.data")
-    
-    # wdbc.data has no header: Line 1 is raw data.
-    # column 0 is ID, column 1 is diagnosis ('M'/'B')
-    # There are 30 continuous features in columns 2-31.
-    df = pd.read_csv(file_path, header=None)
 
-    # iloc = integer-location based indexing for selection by position
-    # df.iloc[row_selection, column_selection]
-    # .astype(float): Converts the boolean values to numbers: True becomes 1.0, and False becomes 0.0.
-    # .to_numpy(): Converts the Pandas Series into a standard 1D NumPy array: array([1.0, 1.0, 0.0, ...])
-    # [:, None]: Reshapes the 1D array into a 2D column vector with shape (n, 1).
+    # Load the raw data from the CSV file using NumPy's loadtxt function.
+    raw = np.loadtxt(file_path, delimiter=',', dtype=str)
 
+    '''
+        .astype(float): Converts the boolean values to numbers: True becomes 1.0, and False becomes 0.0.
+        [:, None]: Reshapes the 1D array into a 2D column vector with shape (n, 1).
+    '''
     # Map diagnosis to binary: 'M' -> 1.0, 'B' -> 0.0
-    y = (df.iloc[:, 1] == 'M').astype(float).to_numpy()[:, None]
-    
+    y = (raw[:, 1] == 'M').astype(float)[:, None]
+
     # Slices columns 2 to 31 (drops column 0 ID and column 1 label)
-    X = df.iloc[:, 2:].to_numpy(dtype=np.float64)
-    
+    X = raw[:, 2:].astype(float)
+
     return X, y
 
 # d.2: Implementation _ train_acc, test_acc = runBCW(dataset folder)
 def runBCW(dataset_folder):
-    """
-    Runs 50 randomized 50/50 train-test splits on the BCW dataset using
-    logistic regression, and returns average training and test accuracies.
-
-    Parameters:
-        dataset_folder: str, absolute path to folder containing wdbc.data
-
-    Returns:
-        avg_train_acc: float, average training accuracy over 50 runs
-        avg_test_acc: float, average test accuracy over 50 runs
-    """
     # 1. Load preprocessed features and labels
     X, y = preprocessBCW(dataset_folder)
     n, d = X.shape
