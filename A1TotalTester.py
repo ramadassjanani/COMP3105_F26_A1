@@ -126,6 +126,57 @@ def test_q1_toy_data():
 
 
 # =====================================================================
+# TEST: Question 1(d) - Synthetic Regression (Tables 1 & 2)
+# =====================================================================
+def test_q1d_synthetic_regression():
+  print_header("TEST: Q1(d) Synthetic Regression Experiments (Tables 1 & 2)")
+  print_step(
+      "Running 50 runs of synRegExperiments() (L2, L1, Linf models across 3"
+      " loss metrics)..."
+  )
+
+  # Run the 50 repetitions
+  train_loss, test_loss = a1.synRegExperiments()
+
+  # Validate return shapes: both must be 3x3 matrices
+  assert train_loss.shape == (3, 3), (
+      f"train_loss must have shape (3, 3), got {train_loss.shape}"
+  )
+  assert test_loss.shape == (3, 3), (
+      f"test_loss must have shape (3, 3), got {test_loss.shape}"
+  )
+  assert np.all(np.isfinite(train_loss)) and np.all(np.isfinite(test_loss)), (
+      "Loss matrices contain NaN or Inf values!"
+  )
+
+  model_names = ["L2 model", "L1 model", "Linf model"]
+
+  # Table 1: Training losses
+  print("\n" + "=" * 65)
+  print("Table 1: Different training losses for different models")
+  print("=" * 65)
+  print(
+      f"{'Model':<14} | {'L2 loss':>12} | {'L1 loss':>12} | {'Linf loss':>12}"
+  )
+  print("-" * 65)
+  for name, row in zip(model_names, train_loss):
+    print(f"{name:<14} | {row[0]:>12.6f} | {row[1]:>12.6f} | {row[2]:>12.6f}")
+
+  # Table 2: Test losses
+  print("\n" + "=" * 65)
+  print("Table 2: Different test losses for different models")
+  print("=" * 65)
+  print(
+      f"{'Model':<14} | {'L2 loss':>12} | {'L1 loss':>12} | {'Linf loss':>12}"
+  )
+  print("-" * 65)
+  for name, row in zip(model_names, test_loss):
+    print(f"{name:<14} | {row[0]:>12.6f} | {row[1]:>12.6f} | {row[2]:>12.6f}")
+
+  print("\n✅ [RESULT] Q1(d) Synthetic Regression Tables generated successfully!")
+
+
+# =====================================================================
 # TEST 2: Question 1(e) - Concrete Compressive Strength (CCS)
 # =====================================================================
 def test_q1e_ccs():
@@ -288,6 +339,7 @@ def test_q2d_bcw():
 
 if __name__ == "__main__":
   test_q1_toy_data()
+  test_q1d_synthetic_regression()  # <--- Generates Table 1 & Table 2
   test_q1e_ccs()
   test_q2a_optimizer()
   test_q2c_syn_cls()
