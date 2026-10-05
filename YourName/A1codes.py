@@ -9,11 +9,6 @@ import scipy as sp
 
 # a. L2 Regression
 def minimizeL2(X,y):
-    """
-    X : np.ndarray, shape (n, d), Feature/design matrix.
-    y : np.ndarray, shape (n, 1), Target column vector.
-    w : np.ndarray, shape (d, 1), Optimal L2 regression weights.
-    """
     fst = np.linalg.inv(X.T @ X)
     snd = X.T @ y
     return fst @ snd
@@ -22,20 +17,11 @@ def minimizeL2(X,y):
 # b.1. Completed in A1Report.pdf
 # b.2. Corrected Implementation
 def minimizeL1(X, y):
-    """
-        X : np.ndarray, shape (n, d), Feature/design matrix.
-        y : np.ndarray, shape (n, 1), Target column vector.
-        w : np.ndarray, shape (d, 1), Optimal L1 regression weights.
-        
-        Since X has shape (n, d), w must have d-entries so that Xw is valid.
-        Since δ bounds the n residuals in Xw-y, it must have n entries.
-        """
     # first d variables are w, second n variables are delta
     n, d = X.shape
 
     #  Tells the solver what to minimize
     c = np.concatenate([np.zeros(d), np.ones(n)])
-    # c = np.concatenate([np.zeros(n), np.ones(d)])
 
     # Tells the solver how the constraints work
     G = np.concatenate([
@@ -47,7 +33,6 @@ def minimizeL1(X, y):
         
         # {y−Xw ⪯ δ} rearranges to {-Xw-δ ⪯ -y}
         np.concatenate([-X, -np.eye(n)], axis=1),
-        # np.concatenate([X, -np.eye(n)], axis=1),
     ])
 
     # Provides the matching bounds
@@ -63,18 +48,13 @@ def minimizeL1(X, y):
         cvxopt.matrix(G, tc='d'),
         cvxopt.matrix(h, tc='d')
     )
-    # res = cvxopt.solvers.lp(c, G, h)
     
     w = res['x'][:d]
-    # w = res['x'][-d:]
     
     return np.array(w)
 
 # c.    L∞ Regression
-# c.1.  Completed in A1Report.pdf
-# c.2.  Completed in A1Report.pdf
-# c.3.  Completed in A1Report.pdf
-# c.4.  Completed in A1Report.pdf
+# c.1-4 Completed in A1Report.pdf
 # c.5.  Implementation
 def minimizeLinf(X, y):
         #Get data shape
@@ -98,7 +78,6 @@ def minimizeLinf(X, y):
         #Create constraint right side
         h = cvxopt.matrix(np.concatenate([np.zeros((1, 1)), y, -y]))
 
-        #Solve
         cvxopt.solvers.options["show_progress"] = False
         
         res = cvxopt.solvers.lp(
@@ -127,9 +106,7 @@ def linfLoss(X, y, w):
 def synRegExperiments():
      
     def genData(n_points, is_training=False):
-        '''
-        This function generates synthetic data
-        '''
+        # Generates synthetic data
         X = np.random.randn(n_points, d) # input matrix
         X = np.concatenate((np.ones((n_points, 1)), X), axis=1) # augment input
         y = X @ w_true + np.random.randn(n_points, 1) * noise # ground truth label
@@ -142,8 +119,12 @@ def synRegExperiments():
     n_test = 1000
     d = 5
     noise = 0.2
-    train_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
-    test_loss = np.zeros([n_runs, 3, 3]) # n_runs * n_models * n_metrics
+
+    # n_runs * n_models * n_metrics
+    train_loss = np.zeros([n_runs, 3, 3])
+
+    # n_runs * n_models * n_metrics
+    test_loss = np.zeros([n_runs, 3, 3])
 
     np.random.seed(101305992)
 
@@ -155,9 +136,11 @@ def synRegExperiments():
         Xtest, ytest = genData(n_test, is_training=False)
 
 
-        weights = [minimizeL2(Xtrain, ytrain),
-                    minimizeL1(Xtrain, ytrain),
-                    minimizeLinf(Xtrain, ytrain)]
+        weights = [
+            minimizeL2(Xtrain, ytrain),
+            minimizeL1(Xtrain, ytrain),
+            minimizeLinf(Xtrain, ytrain)
+        ]
 
         for x in range(len(weights)):
             for f in range(len(lossFuncs)):
@@ -171,8 +154,8 @@ def synRegExperiments():
 
 
 # e.    Real-World Regression Problem
-# e.1.  Implement function  {X, y = preprocessCCS(dataset folder)}
-# e.2.  Implement function  {train loss, test loss = runCCS(dataset folder)}
+# e.1.  Implements function  {X, y = preprocessCCS(dataset folder)}
+# e.2.  Implements function  {train loss, test loss = runCCS(dataset folder)}
 def preprocessCCS(dataset_folder):
     file_path = os.path.join(dataset_folder, "Concrete_Data.xls")
     data = pd.read_excel(file_path)
@@ -196,7 +179,7 @@ def runCCS(dataset_folder):
     train_loss = np.zeros((n_runs, 3, 3))
     test_loss = np.zeros((n_runs, 3, 3))
 
-    # Replace 42 with your student ID.
+    # Replaced 42 with your student ID.
     np.random.seed(101295791)
 
     for r in range(n_runs):
@@ -253,17 +236,9 @@ def runCCS(dataset_folder):
 # a: Solving Linear Regression (Again)
 # a.1: Implementation
 def linearRegL2Obj(w, X, y):
-    """Computes the L2 loss objective value (1 / (2n)) * ||Xw - y||_2^2.
-
-    Inputs:
-        w: d x 1 parameter vector (NumPy array)
-        X: n x d feature matrix (NumPy array)
-        y: n x 1 label vector (NumPy array)
-
-    Returns:
-        obj_val: scalar float
-    """
+    # Computes the L2 loss objective value (1 / (2n)) * ||Xw - y||_2^2
     n = X.shape[0]
+    
     # Prediction error: (Xw - y) has shape (n, 1)
     error = X @ w - y
 
@@ -272,34 +247,17 @@ def linearRegL2Obj(w, X, y):
     return float(obj_val)
 
 def linearRegL2Grad(w, X, y):
-    """Computes the analytic gradient of L2 loss: (1 / n) * X^T (Xw - y).
-
-    Inputs:
-        w: d x 1 parameter vector (NumPy array)
-        X: n x d feature matrix (NumPy array)
-        y: n x 1 label vector (NumPy array)
-
-    Returns:
-        gradient: d x 1 column vector
-    """
+    # Computes the analytic gradient of L2 loss: (1 / n) * X^T (Xw - y).
+    
     n = X.shape[0]
-    # Analytic gradient for linear regression (no sigmoid!)
+    
+    # Analytic gradient for linear regression
     gradient = (X.T @ (X @ w - y)) / n
     return gradient
 
 # a.2: Implementation
 def find_opt(obj_func, grad_func, X, y):
-    """Finds the optimal parameter vector w using scipy.optimize.minimize.
-
-    Inputs:
-        obj_func: objective function taking (w, X, y) and returning a scalar
-        grad_func: gradient function taking (w, X, y) and returning a (d x 1) vector
-        X: n x d feature matrix
-        y: n x 1 label vector
-
-    Returns:
-        w: d x 1 optimal parameter vector
-    """
+    # Finds the optimal parameter vector w using scipy.optimize.minimize.
     d = X.shape[1]
 
     # Initialize a random 1-D array of parameters of size d
@@ -313,8 +271,6 @@ def find_opt(obj_func, grad_func, X, y):
     def gd(w):
         return grad_func(w.reshape(-1, 1), X, y).flatten()
 
-    # print(w_0.shape, gd(w_0).shape, func(w_0))
-    
     return sp.optimize.minimize(func, w_0, jac=gd)['x'][:, None]
 
 # b: Solving Logistic Regression
@@ -322,42 +278,19 @@ def find_opt(obj_func, grad_func, X, y):
 # b.2: Completed in A1Report.pdf
 # b.3: Implementation
 def logisticRegObj(w, X, y):
-    """
-    Computes cross-entropy loss J(w) using stable logaddexp.
-    
-    Inputs:
-        w: d x 1 parameter vector
-        X: n x d feature matrix
-        y: n x 1 label vector (0 or 1)
-    
-    Returns:
-        obj_val: scalar float
-    """
+    # Computes cross-entropy loss J(w) using stable logaddexp.
     # Score vector z = Xw
     z = X @ w
 
-    # Using stable logaddexp identities derived in Q2(b.1) and Q2(b.2)
-    # Term 1: y * logaddexp(0, -z)
-    # Term 2: (1 - y) * logaddexp(z, 0)
+    #              |---------Term 1---------|   |------------Term 2------------|
     loss_elements = y * np.logaddexp(0.0, -z) + (1.0 - y) * np.logaddexp(z, 0.0)
 
     return float(np.mean(loss_elements))
 
 
 def logisticRegGrad(w, X, y):
-
-    """
-    Computes analytic gradient (1/n) * X^T (sigma(Xw) - y).
-
-    Inputs:
-        w: d x 1 parameter vector
-        X: n x d feature matrix
-        y: n x 1 label vector (0 or 1)
-
-    Returns:
-        grad: d x 1 vector
-    """
-
+    # Computes analytic gradient (1/n) * X^T (sigma(Xw) - y).
+    
     n = X.shape[0]
     z = X @ w
 
@@ -443,7 +376,7 @@ def synClsExperiments():
 # d: Real-World Binary Classification Problem
 # d.1: Implementation _ X, y = preprocessBCW(dataset folder)
 def preprocessBCW(dataset_folder):
-    """
+    """ Note to self:
         wdbc.data has no header: Line 1 is raw data.
         column 0 is ID, column 1 is diagnosis ('M'/'B')
         There are 30 continuous features in columns 2-31.
@@ -454,10 +387,6 @@ def preprocessBCW(dataset_folder):
     # Load the raw data from the CSV file using NumPy's loadtxt function.
     raw = np.loadtxt(file_path, delimiter=',', dtype=str)
 
-    '''
-        .astype(float): Converts the boolean values to numbers: True becomes 1.0, and False becomes 0.0.
-        [:, None]: Reshapes the 1D array into a 2D column vector with shape (n, 1).
-    '''
     # Map diagnosis to binary: 'M' -> 1.0, 'B' -> 0.0
     y = (raw[:, 1] == 'M').astype(float)[:, None]
 
